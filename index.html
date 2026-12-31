@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Visayas &amp; Soul 2027</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Visayas &amp; Soul">
+<meta name="theme-color" content="#f4efe6"><meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;color:#1d2a2e;background:radial-gradient(120% 80% at 80% 0%,#ffd7a8 0%,#f7b39a 30%,#e98a8a 55%,#5aa3b5 100%);display:flex;align-items:center;justify-content:center;padding:24px;padding-top:max(24px,env(safe-area-inset-top))}
+.card{width:100%;max-width:380px;background:rgba(255,255,255,.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:28px;padding:28px 24px;box-shadow:0 20px 60px rgba(30,40,60,.25);text-align:center}
+.ic{width:72px;height:72px;border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.18);margin:0 auto 14px;display:block}
+h1{font-size:1.45rem;margin:0 0 4px;letter-spacing:-.01em}p{margin:0 0 18px;color:#5b6b70;font-size:.92rem}
+input{width:100%;font:inherit;font-size:17px;padding:14px 16px;border-radius:14px;border:1px solid #d9d2c6;background:#fff;outline:none}
+input:focus{border-color:#e0703f;box-shadow:0 0 0 3px rgba(224,112,63,.18)}
+button{width:100%;margin-top:12px;font:inherit;font-weight:700;font-size:17px;padding:14px;border:0;border-radius:14px;background:#1d2a2e;color:#fff;cursor:pointer}
+button:disabled{opacity:.6}label{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px;font-size:.86rem;color:#5b6b70}
+label input{width:auto}.err{color:#c0392b;font-size:.9rem;min-height:1.3em;margin-top:10px}
+.st{font-size:.78rem;color:#7a878b;margin-top:14px}
+@media (prefers-color-scheme:dark){body{background:radial-gradient(120% 80% at 80% 0%,#5b3a4a 0%,#2b2f45 50%,#10161c 100%)}.card{background:rgba(26,32,38,.82);color:#eef2f3}p,label,.st{color:#a9b5b8}input{background:#11171c;border-color:#34404a;color:#eef2f3}button{background:#f08a5d;color:#10161c}}
+</style></head><body>
+<div class="card" id="lock" hidden>
+<img class="ic" src="icon.png" alt="">
+<h1>Visayas &amp; Soul 2027</h1><p>Tvůj cestovní průvodce. Funguje i bez internetu.</p>
+<form id="f"><input id="pw" type="password" autocomplete="current-password" placeholder="Heslo" autofocus>
+<label><input id="rm" type="checkbox" checked> Pamatovat si v tomto telefonu</label>
+<button id="go">Odemknout</button><div class="err" id="err"></div></form>
+<div class="st" id="st"></div></div>
+<script>
+(async()=>{
+const IT=250000,VER="5732527758",K="vs27_offline_pw";
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+const $=id=>document.getElementById(id);
+async function dec(pw){const r=await fetch('app.enc');if(!r.ok)throw new Error('net');const b=new Uint8Array(await r.arrayBuffer());
+ const salt=b.slice(0,16),iv=b.slice(16,28),ct=b.slice(28);
+ const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:IT,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct);return new TextDecoder().decode(pt)}
+function show(html){localStorage.setItem('vs27_offline_ver',VER);document.open();document.write(html);document.close()}
+const saved=localStorage.getItem(K);
+if(saved){try{show(await dec(saved));return}catch(e){if(String(e.message)==='net'){document.body.innerHTML='<div class="card"><h1>Nepodařilo se načíst</h1><p>Otevři aplikaci jednou s internetem.</p></div>';return}localStorage.removeItem(K)}}
+$('lock').hidden=false;$('st').textContent=navigator.onLine?'':'Offline režim';
+$('f').addEventListener('submit',async e=>{e.preventDefault();const pw=$('pw').value;if(!pw)return;$('go').disabled=true;$('go').textContent='Odemykám…';$('err').textContent='';
+ try{const h=await dec(pw);if($('rm').checked)localStorage.setItem(K,pw);show(h)}catch(er){$('go').disabled=false;$('go').textContent='Odemknout';$('err').textContent=String(er.message)==='net'?'Soubor se nenačetl. Zkus to s internetem.':'Špatné heslo, zkus to znovu.'}});
+})();
+</script></body></html>
