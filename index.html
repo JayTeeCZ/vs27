@@ -28,7 +28,7 @@ label input{width:auto}.err{color:#c0392b;font-size:.9rem;min-height:1.3em;margi
 <div class="st" id="st"></div></div>
 <script>
 (async()=>{
-const IT=250000,VER="0fbd6d963b",K="vs27_offline_pw";
+const IT=250000,VER="78ccc448a2",K="vs27_offline_pw";
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 const $=id=>document.getElementById(id);
 async function dec(pw){const r=await fetch('app.enc');if(!r.ok)throw new Error('net');const b=new Uint8Array(await r.arrayBuffer());
